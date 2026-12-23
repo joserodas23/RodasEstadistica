@@ -153,3 +153,59 @@
     plot.caption = ggplot2::element_text(hjust = 0, face = "italic")
   )
 }
+
+# Tema de ggplot elegido por el usuario + titulos centrados
+.tema_grafico <- function(tema = "minimal") {
+  temas <- list(minimal = ggplot2::theme_minimal(), classic = ggplot2::theme_classic(),
+                bw = ggplot2::theme_bw(), light = ggplot2::theme_light())
+  if (!tema %in% names(temas)) {
+    stop("'tema' debe ser: '", paste(names(temas), collapse = "', '"), "'", call. = FALSE)
+  }
+  temas[[tema]] + .tema_titulos()
+}
+
+# Valor p como texto: "< 0.001" o con 3 decimales
+.formatear_p <- function(p) {
+  ifelse(is.na(p), "", ifelse(p < 0.001, "< 0.001", formatC(p, format = "f", digits = 3)))
+}
+
+# Valor p para frases: "p < 0.001" o "p = 0.023"
+.texto_p <- function(p) {
+  if (p < 0.001) "p < 0.001" else paste("p =", formatC(p, format = "f", digits = 3))
+}
+
+# Numero con decimales fijos para textos
+.num <- function(x, decimales = 2) formatC(x, format = "f", digits = decimales)
+
+# Tabla con estilo para un data frame cualquiera (numeros con decimales parejos)
+.kable_simple <- function(df, titulo = NULL, formato_tabla = "html", decimales = 2,
+                          pie = NULL, fila_total = FALSE, nombres = names(df)) {
+  numericas <- vapply(df, is.numeric, logical(1))
+  df[numericas] <- lapply(df[numericas], .formatear_numeros, decimales = decimales)
+  .formatear_kable(df, nombres_columnas = nombres,
+                   alineacion = ifelse(numericas, "c", "l"),
+                   formato_tabla = formato_tabla, titulo_tabla = titulo,
+                   pie_tabla = pie,
+                   color_total = if (fila_total) "#eeeeee" else NULL)
+}
+
+# Nombre "limpio" de un argumento: encuesta$sexo -> "sexo"
+.nombre_argumento <- function(expr) {
+  texto <- paste(deparse(expr), collapse = "")
+  sub("^.*\\$", "", texto)
+}
+
+# Comprueba que un vector de grupos tenga el mismo largo que los datos
+.validar_grupo <- function(grupo, n) {
+  if (!is.null(grupo) && length(grupo) != n) {
+    stop("'grupo' debe tener la misma longitud que los datos (", n, ")", call. = FALSE)
+  }
+}
+
+# Interpretacion verbal de un valor segun cortes: .interpretar(0.35, c(0.1, 0.3, 0.5), c("a","b","c","d"))
+.interpretar <- function(valor, cortes, etiquetas) {
+  etiquetas[findInterval(abs(valor), cortes) + 1]
+}
+
+# Numero corto para textos: 160 -> "160", 2.17881 -> "2.179"
+.num_corto <- function(x, decimales = 3) as.character(round(x, decimales))

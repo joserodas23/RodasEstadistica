@@ -14,6 +14,9 @@ Funciones en español para enseñar y aplicar estadística.
 \item \code{\link[=tabla_cualitativa]{tabla_cualitativa()}}: tabla de frecuencias (fi, hi\%, y Fi, Hi\% si es ordinal).
 \item \code{\link[=grafico_barras]{grafico_barras()}}: gráfico de barras con porcentajes y frecuencias.
 \item \code{\link[=grafico_circular]{grafico_circular()}}: gráfico circular o de dona.
+\item \code{\link[=entropia_shannon]{entropia_shannon()}}: entropía de Shannon, equidad e índice de Simpson.
+\item \code{\link[=diagrama_pareto]{diagrama_pareto()}}: categorías ordenadas con el \% acumulado (regla 80/20).
+\item \code{\link[=tabla_contingencia]{tabla_contingencia()}}: dos variables cruzadas con chi-cuadrado y V de Cramér.
 }
 
 \strong{Variables cuantitativas}
@@ -22,6 +25,10 @@ Funciones en español para enseñar y aplicar estadística.
 \item \code{\link[=graficos_cuantitativos]{graficos_cuantitativos()}}: histograma, polígono, ojiva y diagrama de cajas.
 \item \code{\link[=tabla_frecuencia]{tabla_frecuencia()}}: tabla por intervalos y sus gráficos en un solo paso.
 \item \code{\link[=tabla_descriptivo]{tabla_descriptivo()}}: presenta un resumen de medias, desviaciones, etc.
+\item \code{\link[=detectar_atipicos]{detectar_atipicos()}}: valores atípicos por IQR, z, z modificado o Grubbs.
+\item \code{\link[=grafico_qq]{grafico_qq()}}: gráfico Q-Q de normalidad con banda y Shapiro-Wilk.
+\item \code{\link[=curva_lorenz]{curva_lorenz()}}: curva de Lorenz y coeficiente de Gini.
+\item \code{\link[=correlacion]{correlacion()}} y \code{\link[=matriz_correlacion]{matriz_correlacion()}}: correlación y regresión lineal.
 }
 
 \strong{Varias poblaciones (grupos)}
@@ -29,7 +36,19 @@ Funciones en español para enseñar y aplicar estadística.
 \item \code{\link[=descriptivos_grupo]{descriptivos_grupo()}}: estadísticos descriptivos por sexo, ciudad, etc.
 \item \code{\link[=graficos_grupo]{graficos_grupo()}}: boxplot, violín, medias con barras de error,
 histogramas y densidades para comparar grupos.
+\item \code{\link[=anova_grupos]{anova_grupos()}}: ANOVA de un factor con supuestos, Tukey y alternativas.
 \item \link{encuesta}: datos simulados para practicar.
+}
+
+\strong{Probabilidad}
+\itemize{
+\item \code{\link[=graficar_discreta]{graficar_discreta()}}: binomial, Poisson, hipergeométrica, geométrica y
+binomial negativa.
+\item \code{\link[=graficar_probabilidad]{graficar_probabilidad()}}: áreas y percentiles de distribuciones continuas.
+\item \code{\link[=teorema_bayes]{teorema_bayes()}} y \code{\link[=prueba_diagnostica]{prueba_diagnostica()}}: probabilidades posteriores
+con diagrama de árbol.
+\item \code{\link[=simular_tcl]{simular_tcl()}} y \code{\link[=simular_lgn]{simular_lgn()}}: teorema central del límite y ley de los
+grandes números.
 }
 
 \strong{Inferencia}

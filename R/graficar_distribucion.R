@@ -176,8 +176,9 @@ graficar_distribucion <- function(distribucion = "z",
   x <- x[validos]
   y <- y[validos]
   # recortar picos infinitos (Chi-cuadrado con gl = 1, F con gl1 = 1)
-  tope <- stats::median(y) * 100
-  if (tope > 0) y <- pmin(y, tope)
+  # (el tope se fija respecto a la densidad en la mediana, para no aplanar curvas finitas)
+  tope <- 20 * suppressWarnings(dens(cuantil(0.5)))
+  if (is.finite(tope) && tope > 0) y <- pmin(y, tope)
   datos <- data.frame(x = x, y = y)
   y_max <- max(y)
 

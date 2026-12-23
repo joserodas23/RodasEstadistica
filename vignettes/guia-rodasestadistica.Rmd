@@ -78,6 +78,30 @@ grafico_circular(transporte, dona = TRUE, colores = "Set2",
                  posicion_leyenda = "bottom")
 ```
 
+## `entropia_shannon()`: diversidad de las categorías
+
+La entropía vale 0 si todos responden lo mismo y es máxima si todas las
+categorías son igual de frecuentes. La equidad J (de 0 a 1) permite comparar.
+
+```{r}
+entropia_shannon(encuesta$satisfaccion)
+entropia_shannon(encuesta$satisfaccion, grupo = encuesta$ciudad)
+```
+
+## `diagrama_pareto()`: las pocas causas que explican la mayoría
+
+```{r}
+defectos <- c(rep("Rayado", 42), rep("Golpe", 25), rep("Mancha", 12),
+              rep("Grieta", 8), rep("Color", 5), rep("Otro", 3))
+diagrama_pareto(defectos)
+```
+
+## `tabla_contingencia()`: dos variables cualitativas
+
+```{r}
+tabla_contingencia(encuesta$ciudad, encuesta$satisfaccion, grafico = "apiladas_100")
+```
+
 # 2. Variables cuantitativas
 
 Datos de ejemplo: edad de 60 personas.
@@ -141,6 +165,36 @@ names(resumen) <- c("Temperatura", "Cultivo", "n", "Media", "Desv. est.")
 tabla_descriptivo(resumen, caption = "Rendimiento (t/ha)")
 ```
 
+## `detectar_atipicos()`: valores atípicos
+
+```{r}
+detectar_atipicos(encuesta$ingreso)
+
+# Comparar métodos con un ejemplo pequeño
+tiempos <- c(12, 14, 13, 15, 14, 13, 12, 16, 14, 45)
+detectar_atipicos(tiempos, metodo = "grubbs")
+```
+
+## `grafico_qq()`: ¿los datos son normales?
+
+```{r}
+grafico_qq(encuesta$estatura)
+grafico_qq(encuesta$ingreso)
+```
+
+## `correlacion()` y `matriz_correlacion()`
+
+```{r}
+correlacion(encuesta, x = "estatura", y = "peso")
+matriz_correlacion(encuesta)
+```
+
+## `curva_lorenz()`: desigualdad y coeficiente de Gini
+
+```{r}
+curva_lorenz(encuesta$ingreso, grupo = encuesta$ciudad)
+```
+
 # 3. Varias poblaciones: comparar grupos
 
 Cuando hay varias poblaciones (hombres y mujeres, varias ciudades, varios
@@ -197,7 +251,54 @@ graficos_grupo(encuesta, "ingreso", "ciudad", tipo = "violin")
 graficos_grupo(encuesta, "peso", grupo = "sexo", faceta = "ciudad")
 ```
 
-# 4. Inferencia: `graficar_distribucion()`
+## `anova_grupos()`: ANOVA completo
+
+Hace todo el proceso: descriptivos, supuestos (Shapiro-Wilk, Levene, Bartlett),
+tabla ANOVA con η², pruebas alternativas (Welch, Kruskal-Wallis), Tukey con
+letras y cuatro gráficos.
+
+```{r, fig.height = 4}
+cultivo <- data.frame(
+  fertilizante = rep(c("A", "B", "C"), each = 6),
+  rendimiento = c(20, 22, 19, 21, 23, 20, 25, 27, 26, 24, 28, 26,
+                  21, 23, 22, 20, 24, 22)
+)
+anova_grupos(cultivo, "rendimiento", "fertilizante")
+```
+
+# 4. Probabilidad
+
+## `graficar_discreta()`: distribuciones discretas
+
+```{r}
+graficar_discreta("binomial", n = 10, p = 0.3, valor = 3)
+graficar_discreta("poisson", lambda = 3, tipo = "mayor_igual", valor = 5)
+graficar_discreta("binomial", n = 40, p = 0.5, a = 18, b = 24, aprox_normal = TRUE)
+```
+
+## `graficar_probabilidad()`: áreas bajo distribuciones continuas
+
+```{r}
+graficar_probabilidad("normal", media = 165, de = 8, tipo = "entre", a = 160, b = 175)
+graficar_probabilidad("normal", media = 165, de = 8, probabilidad = 0.90)
+```
+
+## `teorema_bayes()` y `prueba_diagnostica()`
+
+```{r}
+teorema_bayes(c(M1 = 0.5, M2 = 0.3, M3 = 0.2), c(0.02, 0.03, 0.05),
+              evento = "Defectuosa")
+prueba_diagnostica(prevalencia = 0.01, sensibilidad = 0.95, especificidad = 0.90)
+```
+
+## `simular_tcl()` y `simular_lgn()`
+
+```{r}
+simular_tcl("exponencial", semilla = 1)
+simular_lgn(p = 0.5, semilla = 1)
+```
+
+# 5. Inferencia: `graficar_distribucion()`
 
 Dibuja la distribución del estadístico de prueba con la región de rechazo en
 rojo. Si se da el valor calculado, el pie del gráfico indica la decisión.

@@ -30,11 +30,13 @@
 #' res$tabla         # el data frame con los numeros
 #' @export
 print.tabla_rodas <- function(x, ...) {
-  if (!is.null(x$kable)) {
-    print(x$kable)
-  } else {
+  kables <- .lista_kables(x$kable)
+  if (length(kables) == 0) {
     print(x$tabla, row.names = FALSE)
+  } else {
+    for (k in kables) print(k)
   }
+  if (!is.null(x$nota)) cat("\n", x$nota, "\n", sep = "")
   if (length(x$graficos) > 0) {
     for (g in x$graficos) print(g)
   }
@@ -46,11 +48,20 @@ knit_print.tabla_rodas <- function(x, ...) {
   if (length(x$graficos) > 0) {
     for (g in x$graficos) print(g)
   }
-  if (!is.null(x$kable)) {
-    knitr::knit_print(x$kable, ...)
-  } else {
-    knitr::knit_print(knitr::kable(x$tabla), ...)
-  }
+  kables <- .lista_kables(x$kable)
+  if (length(kables) == 0) kables <- list(knitr::kable(x$tabla))
+  salidas <- lapply(kables, knitr::knit_print, ...)
+  textos <- vapply(salidas, function(s) paste(as.character(s), collapse = "\n"), character(1))
+  if (!is.null(x$nota)) textos <- c(textos, paste0("\n", x$nota, "\n"))
+  meta <- do.call(c, lapply(salidas, function(s) attr(s, "knit_meta")))
+  knitr::asis_output(paste(textos, collapse = "\n\n"), meta = meta)
+}
+
+# $kable puede ser una tabla o una lista de tablas
+.lista_kables <- function(k) {
+  if (is.null(k)) return(list())
+  if (inherits(k, "knitr_kable") || is.character(k)) return(list(k))
+  Filter(Negate(is.null), k)
 }
 
 # Da formato a un data frame con kableExtra (estilo comun de todas las tablas).
