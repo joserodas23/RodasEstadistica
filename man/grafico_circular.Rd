@@ -2,14 +2,15 @@
 % Please edit documentation in R/grafico_circular.R
 \name{grafico_circular}
 \alias{grafico_circular}
-\title{Crea gráficos circulares limpios para variables cualitativas}
+\title{Gráfico circular (de pastel o de dona) para una variable cualitativa}
 \usage{
 grafico_circular(
   datos,
   ordenar = "frecuencia",
   decrecer = TRUE,
+  niveles = NULL,
   colores = NULL,
-  titulo_grafico = "Distribución de Frecuencias",
+  titulo_grafico = "Distribución de frecuencias",
   subtitulo_grafico = NULL,
   caption_grafico = NULL,
   mostrar_valores = TRUE,
@@ -21,72 +22,77 @@ grafico_circular(
   tamano_texto_titulo = 14,
   minimo_porcentaje_etiquetas = 5,
   etiquetas_con_caja = FALSE,
-  relacion_circular = 1
+  relacion_circular = 1,
+  dona = FALSE
 )
 }
 \arguments{
-\item{datos}{Vector con los datos categóricos a analizar}
+\item{datos}{Vector de caracteres o factor. Los \code{NA} se eliminan.}
 
-\item{ordenar}{Método para ordenar las categorías: "ninguno", "alfabetico", "frecuencia" (por defecto "frecuencia")}
+\item{ordenar}{\code{"frecuencia"} (por defecto), \code{"alfabetico"} o \code{"ninguno"}.
+Los sectores se dibujan en ese orden, en el sentido de las agujas del reloj.}
 
-\item{decrecer}{Lógico. Si TRUE y ordenar="frecuencia", ordena de mayor a menor frecuencia (por defecto TRUE)}
+\item{decrecer}{Lógico. Con \code{ordenar = "frecuencia"}, de mayor a menor.}
 
-\item{colores}{Vector de colores para los sectores o un nombre de paleta de RColorBrewer}
+\item{niveles}{Vector con el orden de las categorías (con \code{ordenar = "ninguno"}).}
 
-\item{titulo_grafico}{Título para el gráfico (por defecto "Distribución de Frecuencias")}
+\item{colores}{\code{NULL}, un nombre de paleta de RColorBrewer o un vector de
+colores (con nombres para asignarlos a cada categoría).}
 
-\item{subtitulo_grafico}{Subtítulo para el gráfico (por defecto NULL)}
+\item{titulo_grafico, subtitulo_grafico, caption_grafico}{Textos del gráfico.}
 
-\item{caption_grafico}{Caption (pie de gráfico) para el gráfico (por defecto NULL)}
+\item{mostrar_valores}{Lógico. Etiquetas dentro de los sectores.}
 
-\item{mostrar_valores}{Lógico. Si TRUE, muestra valores dentro de los sectores (por defecto TRUE)}
+\item{mostrar_porcentaje}{Lógico. Si \code{FALSE} la etiqueta solo muestra la frecuencia.}
 
-\item{mostrar_porcentaje}{Lógico. Si TRUE, muestra porcentajes en las etiquetas (por defecto TRUE)}
+\item{mostrar_leyenda}{Lógico. Mostrar la leyenda.}
 
-\item{mostrar_leyenda}{Lógico. Si TRUE, muestra la leyenda (por defecto TRUE)}
+\item{posicion_leyenda}{\code{"right"}, \code{"left"}, \code{"bottom"} o \code{"top"}.}
 
-\item{posicion_leyenda}{Posición de la leyenda: "right", "left", "bottom", "top" (por defecto "right")}
+\item{tamano_texto_valores, tamano_texto_leyenda, tamano_texto_titulo}{Tamaños de texto.}
 
-\item{tamano_texto_valores}{Tamaño del texto para los valores en los sectores (por defecto 3.5)}
+\item{minimo_porcentaje_etiquetas}{Porcentaje mínimo para mostrar la etiqueta.}
 
-\item{tamano_texto_leyenda}{Tamaño del texto en la leyenda (por defecto 10)}
+\item{etiquetas_con_caja}{Lógico. Etiquetas con fondo blanco.}
 
-\item{tamano_texto_titulo}{Tamaño del texto del título (por defecto 14)}
+\item{relacion_circular}{Relación de aspecto (1 = círculo).}
 
-\item{minimo_porcentaje_etiquetas}{Porcentaje mínimo para mostrar etiquetas (por defecto 5)}
-
-\item{etiquetas_con_caja}{Lógico. Si TRUE, muestra etiquetas con fondo (por defecto FALSE)}
-
-\item{relacion_circular}{Relación de aspecto del gráfico, valores < 1 lo hacen más ancho (por defecto 1)}
+\item{dona}{Lógico. Si \code{TRUE} dibuja un gráfico de dona (con hueco en el centro).}
 }
 \value{
-Un objeto ggplot2 que puede ser modificado con funciones adicionales de ggplot2
+Un objeto \code{ggplot}, que se puede seguir modificando con \code{+}.
 }
 \description{
-Esta función genera gráficos circulares (pie charts) para variables cualitativas o categóricas,
-sin bordes ni cuadros alrededor, mostrando porcentajes y frecuencias absolutas.
+Dibuja un gráfico circular limpio, sin ejes ni bordes, con el porcentaje y
+la frecuencia de cada categoría, por ejemplo \verb{40\% (8)}. Las categorías muy
+pequeñas pueden quedarse sin etiqueta (\code{minimo_porcentaje_etiquetas}) para
+que no se amontonen.
 }
 \examples{
-# Datos de ejemplo
-especies <- c("Anchoveta", "Caballa", "Jurel", "Merluza", "Sardina",
-             "Anchoveta", "Caballa", "Jurel", "Merluza", "Sardina")
+cafe <- c("Arábica", "Robusta", "Arábica", "Arábica", "Liberica",
+          "Robusta", "Arábica", "Robusta", "Arábica", "Arábica")
 
-# Gráfico circular básico
-grafico_circular_limpio(especies)
+# 1) Gráfico circular básico (sectores de mayor a menor)
+grafico_circular(cafe)
 
-# Gráfico circular con personalización
-colores_personalizados <- c("Anchoveta" = "#66c2a5",
-                           "Caballa" = "#fc8d62",
-                           "Jurel" = "#8da0cb",
-                           "Merluza" = "#e78ac3",
-                           "Sardina" = "#a6d854")
-grafico_circular_limpio(
-  especies,
-  titulo_grafico = "Distribución de Especies Capturadas",
-  subtitulo_grafico = "Figura 02 - Datos de captura pesquera",
-  colores = colores_personalizados,
-  posicion_leyenda = "right",
-  tamano_texto_valores = 4
-)
+# 2) Con título y paleta de RColorBrewer
+grafico_circular(cafe, titulo_grafico = "Variedad de café",
+                 subtitulo_grafico = "Figura 2. Fincas encuestadas",
+                 colores = "Pastel1")
 
+# 3) Gráfico de dona con etiquetas en caja y leyenda abajo
+grafico_circular(cafe, dona = TRUE, etiquetas_con_caja = TRUE,
+                 posicion_leyenda = "bottom")
+
+# 4) Solo frecuencias, sin porcentajes
+grafico_circular(cafe, mostrar_porcentaje = FALSE)
+
+# 5) Colores propios por categoría
+grafico_circular(cafe, colores = c("Arábica" = "#6f4e37",
+                                   "Robusta" = "#c4a484",
+                                   "Liberica" = "#e5d3b3"))
+
+}
+\seealso{
+\code{\link[=tabla_cualitativa]{tabla_cualitativa()}}, \code{\link[=grafico_barras]{grafico_barras()}}
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/graficar_distribucion.R
 \name{graficar_distribucion}
 \alias{graficar_distribucion}
-\title{Grafica una distribucion estadistica con areas de rechazo y valores criticos}
+\title{Gráfico de una distribución con regiones de rechazo y valores críticos}
 \usage{
 graficar_distribucion(
   distribucion = "z",
@@ -19,38 +19,85 @@ graficar_distribucion(
 )
 }
 \arguments{
-\item{distribucion}{Tipo de distribucion: "z", "t", "chi" o "f"}
+\item{distribucion}{\code{"z"}, \code{"t"}, \code{"chi"} o \code{"f"}.}
 
-\item{nivel_confianza}{Valor entre 0 y 1 que representa el nivel de confianza}
+\item{nivel_confianza}{Número entre 0 y 1 (por ejemplo 0.95). El nivel de
+significancia es \code{alpha = 1 - nivel_confianza}.}
 
-\item{tipo_prueba}{Tipo de prueba: "dos_colas", "una_cola_derecha", "una_cola_izquierda" o "intervalo_confianza"}
+\item{tipo_prueba}{\code{"dos_colas"}, \code{"una_cola_derecha"},
+\code{"una_cola_izquierda"} o \code{"intervalo_confianza"}. Si no se indica, es
+\code{"dos_colas"} para Z y t, y \code{"una_cola_derecha"} para Chi-cuadrado y F.}
 
-\item{color_rechazo}{Color para las areas de rechazo}
+\item{color_rechazo}{Color de la región de rechazo.}
 
-\item{tamanio_texto}{Tamanio de texto base para el grafico}
+\item{tamanio_texto}{Tamaño base del texto del gráfico.}
 
-\item{gl}{Grados de libertad: un valor para t y chi, y vector c(gl1, gl2) para F}
+\item{gl}{Grados de libertad: un número para t y Chi-cuadrado, y
+\code{c(gl1, gl2)} para F. No se usa con Z.}
 
-\item{valor_cal}{Valor calculado para marcar en el grafico (opcional)}
+\item{valor_cal}{Estadístico de prueba calculado (opcional).}
 
-\item{xlim_personalizado}{Vector c(min, max) para definir limites personalizados en eje X}
+\item{xlim_personalizado}{Límites del eje X, \code{c(min, max)} (opcional).}
 
-\item{num_puntos}{Numero de puntos para generar la curva}
+\item{num_puntos}{Número de puntos con que se dibuja la curva.}
 
-\item{rotar_etiquetas_x}{Logico: si TRUE, rota las etiquetas del eje X para evitar sobreposicion}
+\item{rotar_etiquetas_x}{Lógico. Rota 45° los números del eje X.}
 
-\item{tamanio_etiqueta_cal}{Tamanio de la etiqueta del valor calculado}
+\item{tamanio_etiqueta_cal}{Tamaño de la etiqueta del valor calculado.}
 }
 \value{
-Un objeto ggplot con el grafico de la distribucion
+Un objeto \code{ggplot}. Además lleva dos atributos útiles:
+\code{attr(p, "valores_criticos")} y, si se dio \code{valor_cal},
+\code{attr(p, "rechaza_h0")} (\code{TRUE} / \code{FALSE}).
 }
 \description{
-Grafica una distribucion estadistica con areas de rechazo y valores criticos
+Dibuja la curva de densidad de la distribución Normal estándar (Z),
+t de Student, Chi-cuadrado o F de Fisher y sombrea:
+}
+\details{
+\itemize{
+\item en rojo, la \strong{región de rechazo} de H0 según el nivel de confianza y el
+tipo de prueba;
+\item en celeste, la \strong{región de confianza} (solo con
+\code{tipo_prueba = "intervalo_confianza"}).
+}
+
+Los valores críticos se marcan con líneas discontinuas. Si se indica el
+estadístico de prueba (\code{valor_cal}), se dibuja en azul y el pie del gráfico
+dice si \strong{se rechaza o no se rechaza H0}.
+
+Los cuatro tipos de prueba sirven para las cuatro distribuciones. Por
+ejemplo, la prueba de una varianza con Chi-cuadrado puede ser de cola
+izquierda, de cola derecha o bilateral.
 }
 \examples{
-# Distribucion Z, dos colas, 95\% de confianza
+# 1) Normal estándar, prueba bilateral al 95\%: valores críticos ±1.96
 graficar_distribucion("z", nivel_confianza = 0.95, tipo_prueba = "dos_colas")
 
-# Distribucion t-Student con 10 grados de libertad y valor calculado
-graficar_distribucion("t", gl = 10, valor_cal = 2.5, tipo_prueba = "una_cola_derecha")
+# 2) t de Student con 10 gl, cola derecha y estadístico calculado t = 2.5
+graficar_distribucion("t", gl = 10, tipo_prueba = "una_cola_derecha", valor_cal = 2.5)
+
+# 3) Z de cola izquierda al 99\% con un estadístico que NO cae en el rechazo
+graficar_distribucion("z", nivel_confianza = 0.99,
+                      tipo_prueba = "una_cola_izquierda", valor_cal = -1.2)
+
+# 4) Chi-cuadrado con 8 gl: prueba bilateral para una varianza
+graficar_distribucion("chi", gl = 8, tipo_prueba = "dos_colas", valor_cal = 3.1)
+
+# 5) F de Fisher con (4, 20) gl, cola derecha (ANOVA)
+graficar_distribucion("f", gl = c(4, 20), tipo_prueba = "una_cola_derecha",
+                      valor_cal = 3.8)
+
+# 6) Intervalo de confianza del 90\% con t de 15 gl
+graficar_distribucion("t", gl = 15, nivel_confianza = 0.90,
+                      tipo_prueba = "intervalo_confianza")
+
+# 7) Leer los valores críticos y la decisión desde el objeto
+p <- graficar_distribucion("t", gl = 12, valor_cal = -2.4)
+attr(p, "valores_criticos")
+attr(p, "rechaza_h0")
+
+# 8) Cambiar colores y límites del eje X
+graficar_distribucion("z", color_rechazo = "orange", xlim_personalizado = c(-3, 3))
+
 }

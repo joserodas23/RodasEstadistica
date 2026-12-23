@@ -1,0 +1,10 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^README\.Rmd$
+^\.gitignore$
+^.*\.xlsx$
+^.*\.csv$
+^.*\.png$
+^vignettes/dd\.qmd$
+^vignettes/dd\.html$
+^vignettes/dd_files$

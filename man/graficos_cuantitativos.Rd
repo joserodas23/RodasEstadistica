@@ -2,11 +2,11 @@
 % Please edit documentation in R/graficos_cuantitativos.R
 \name{graficos_cuantitativos}
 \alias{graficos_cuantitativos}
-\title{Crea gráficos para visualizar datos cuantitativos agrupados en intervalos}
+\title{Gráficos para una variable cuantitativa agrupada en intervalos}
 \usage{
 graficos_cuantitativos(
   datos = NULL,
-  k = 5,
+  k = NULL,
   metodo = "sturges",
   breaks = NULL,
   puntos_corte = NULL,
@@ -27,73 +27,93 @@ graficos_cuantitativos(
 )
 }
 \arguments{
-\item{datos}{Vector numérico con los datos a analizar o resultado de tabla_cuantitativa}
+\item{datos}{Vector numérico \strong{o} el resultado de \code{\link[=tabla_cuantitativa]{tabla_cuantitativa()}}.}
 
-\item{k}{Número de intervalos o clases deseados (por defecto 5, solo si datos es un vector)}
+\item{k, metodo, breaks}{Igual que en \code{\link[=tabla_cuantitativa]{tabla_cuantitativa()}}; solo se usan si
+\code{datos} es un vector numérico.}
 
-\item{metodo}{Método para calcular los breaks ("sturges", "fd", "scott" o "manual") (solo si datos es un vector)}
+\item{puntos_corte, tabla_datos}{Alternativa a \code{datos}: una tabla de
+frecuencias (data frame con columnas \code{xi}, \code{fi}, \code{Fi}) y sus puntos de corte.}
 
-\item{breaks}{Vector de puntos de corte (solo si metodo="manual" y datos es un vector)}
+\item{grafico}{\code{"histograma"}, \code{"poligono"}, \code{"poligono_barras"}, \code{"ojiva"},
+\code{"boxplot"} o \code{"todos"}.}
 
-\item{puntos_corte}{Vector de puntos de corte (alternativa a breaks)}
+\item{color_grafico}{Color principal.}
 
-\item{tabla_datos}{Data frame con la tabla de frecuencias (alternativa a datos)}
+\item{color_secundario}{Color de la línea del polígono, de los puntos y de la
+media en el boxplot.}
 
-\item{grafico}{Tipo de gráfico a generar: "histograma", "poligono", "poligono_barras", "ojiva", "boxplot" o "todos" (por defecto "histograma")}
+\item{titulo_grafico, subtitulo_grafico, caption_grafico}{Textos del gráfico.}
 
-\item{color_grafico}{Color principal para los gráficos (por defecto "steelblue")}
+\item{eje_x_nombre, eje_y_nombre}{Nombres de los ejes.}
 
-\item{color_secundario}{Color secundario para elementos adicionales en los gráficos (por defecto "tomato")}
+\item{mostrar_grafico}{Lógico. Si \code{FALSE} el gráfico se devuelve sin mostrarlo.}
 
-\item{titulo_grafico}{Título para los gráficos (por defecto NULL, usa un título genérico)}
+\item{tema_grafico}{\code{"minimal"}, \code{"classic"}, \code{"bw"}, \code{"light"} o \code{"dark"}.}
 
-\item{subtitulo_grafico}{Subtítulo para los gráficos (por defecto NULL)}
+\item{mostrar_datos_boxplot}{Lógico. Puntos de los datos sobre el boxplot.}
 
-\item{caption_grafico}{Caption (pie de gráfico) para los gráficos (por defecto NULL)}
+\item{mostrar_media_boxplot}{Lógico. Línea de la media en el boxplot.}
 
-\item{eje_x_nombre}{Nombre personalizado para el eje X (por defecto NULL, usa nombres genéricos)}
-
-\item{eje_y_nombre}{Nombre personalizado para el eje Y (por defecto NULL, usa nombres genéricos)}
-
-\item{mostrar_grafico}{Lógico. Si TRUE, muestra el gráfico inmediatamente}
-
-\item{tema_grafico}{Tema de ggplot2 a utilizar (por defecto "minimal")}
-
-\item{mostrar_datos_boxplot}{Lógico. Si TRUE, muestra los puntos de datos en el diagrama de cajas (por defecto TRUE)}
-
-\item{mostrar_media_boxplot}{Lógico. Si TRUE, muestra la media en el diagrama de cajas (por defecto TRUE)}
-
-\item{formato_salida}{Formato para devolver los resultados: "grafico", "datos" o "ambos" (por defecto "grafico")}
+\item{formato_salida}{\code{"grafico"} (por defecto), \code{"datos"} o \code{"ambos"}.}
 }
 \value{
-Un objeto ggplot2 o una lista con el gráfico y los datos según formato_salida
+\itemize{
+\item Con un solo gráfico: un objeto \code{ggplot} (se puede seguir modificando con \code{+}).
+\item Con \code{grafico = "todos"}: una lista de gráficos que al imprimirse se
+muestran juntos (si está instalado \code{gridExtra}).
+\item Con \code{formato_salida = "datos"} o \code{"ambos"}: una lista con la tabla, los
+cortes y, en \code{"ambos"}, los gráficos.
+}
 }
 \description{
-Esta función genera gráficos para una variable continua, incluyendo histograma,
-polígono de frecuencias, ojiva (frecuencias acumuladas) y diagrama de cajas.
+Dibuja los gráficos clásicos de la estadística descriptiva para datos
+agrupados:
+}
+\details{
+\itemize{
+\item \strong{histograma}: barras contiguas (sin espacios) sobre cada intervalo.
+\item \strong{poligono}: une las marcas de clase; se cierra en cero en ambos extremos.
+\item \strong{poligono_barras}: histograma con el polígono encima.
+\item \strong{ojiva}: frecuencias acumuladas (Fi) sobre los límites superiores,
+empezando en 0 en el límite inferior del primer intervalo.
+\item \strong{boxplot}: diagrama de cajas con los datos y la media.
+\item \strong{todos}: todos los anteriores juntos.
+}
 }
 \examples{
-# Datos de ejemplo
-datos_ejemplo <- rnorm(100, mean = 50, sd = 10)
+set.seed(123)
+edades <- round(rnorm(60, mean = 35, sd = 10))
 
-# Primero crear la tabla y luego usar los resultados para los gráficos
-resultados_tabla <- tabla_cuantitativa(datos_ejemplo, mostrar_tabla = FALSE)
-graficos_cuantitativos(tabla_datos = resultados_tabla$tabla,
-                       puntos_corte = resultados_tabla$puntos_corte,
-                       grafico = "todos")
+# 1) Histograma (por defecto)
+graficos_cuantitativos(edades)
 
-# O directamente usar el vector de datos
-graficos_cuantitativos(datos_ejemplo, k = 6)  # Histograma por defecto
+# 2) Polígono de frecuencias con 6 intervalos
+graficos_cuantitativos(edades, k = 6, grafico = "poligono")
 
-# Polígono con barras
-graficos_cuantitativos(datos_ejemplo, grafico = "poligono_barras")
+# 3) Histograma con el polígono encima
+graficos_cuantitativos(edades, grafico = "poligono_barras",
+                       titulo_grafico = "Edad de los encuestados",
+                       eje_x_nombre = "Edad (años)")
 
-# Diagrama de cajas
-graficos_cuantitativos(datos_ejemplo, grafico = "boxplot")
+# 4) Ojiva: cuántos datos hay por debajo de cada límite
+graficos_cuantitativos(edades, grafico = "ojiva")
 
-# Personalizar título y colores
-graficos_cuantitativos(datos_ejemplo, grafico = "todos",
-                      color_grafico = "darkblue",
-                      titulo_grafico = "Análisis de mi variable")
+# 5) Diagrama de cajas con la media
+graficos_cuantitativos(edades, grafico = "boxplot", color_grafico = "orange")
 
+# 6) Todos los gráficos juntos
+graficos_cuantitativos(edades, grafico = "todos")
+
+# 7) Usar una tabla hecha antes con tabla_cuantitativa()
+tabla <- tabla_cuantitativa(edades, k = 5, mostrar_tabla = FALSE)
+graficos_cuantitativos(tabla, grafico = "poligono_barras")
+
+# 8) Guardar el gráfico y modificarlo con ggplot2
+g <- graficos_cuantitativos(edades, mostrar_grafico = FALSE)
+g + ggplot2::labs(caption = "Fuente: encuesta 2025")
+
+}
+\seealso{
+\code{\link[=tabla_cuantitativa]{tabla_cuantitativa()}}, \code{\link[=tabla_frecuencia]{tabla_frecuencia()}}
 }

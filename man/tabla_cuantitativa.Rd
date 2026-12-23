@@ -2,17 +2,18 @@
 % Please edit documentation in R/tabla_cuantitativa.R
 \name{tabla_cuantitativa}
 \alias{tabla_cuantitativa}
-\title{Crea una tabla de frecuencias con intervalos de clase}
+\title{Tabla de frecuencias por intervalos para una variable cuantitativa}
 \usage{
 tabla_cuantitativa(
   datos,
-  k = 5,
+  k = NULL,
   digitos = 2,
   metodo = "sturges",
   breaks = NULL,
   mostrar_tabla = TRUE,
   color_encabezado = "steelblue",
   color_total = "#F5F5F5",
+  mostrar_total = TRUE,
   intervalo_cerrado = FALSE,
   labels = NULL,
   tabla_rayada = TRUE,
@@ -27,70 +28,117 @@ tabla_cuantitativa(
 )
 }
 \arguments{
-\item{datos}{Vector numérico con los datos a analizar}
+\item{datos}{Vector numérico. Los \code{NA} se eliminan.}
 
-\item{k}{Número de intervalos o clases deseados (por defecto 5)}
+\item{k}{Número de intervalos. Si es \code{NULL} (por defecto) lo decide \code{metodo}.
+Si se indica un número, se usan exactamente \code{k} intervalos de igual amplitud.}
 
-\item{digitos}{Número de decimales a mostrar en los resultados (por defecto 2)}
+\item{digitos}{Decimales a mostrar en límites, marcas y porcentajes.}
 
-\item{metodo}{Método para calcular los breaks ("sturges", "fd", "scott" o "manual")}
+\item{metodo}{Regla para calcular el número de intervalos cuando \code{k = NULL}:
+\code{"sturges"} (1 + 3.322·log10(n)), \code{"fd"} (Freedman-Diaconis), \code{"scott"},
+o \code{"manual"} para usar los cortes de \code{breaks}.}
 
-\item{breaks}{Vector de puntos de corte (solo si metodo="manual")}
+\item{breaks}{Vector de puntos de corte (solo con \code{metodo = "manual"}).
+Debe cubrir desde el dato mínimo hasta el máximo.}
 
-\item{mostrar_tabla}{Lógico. Si TRUE, muestra la tabla formateada}
+\item{mostrar_tabla}{Lógico. Si \code{TRUE} se crea y muestra la tabla formateada.
+Si \code{FALSE} solo se devuelven los números, sin mostrar nada.}
 
-\item{color_encabezado}{Color para el encabezado de la tabla (por defecto "steelblue")}
+\item{color_encabezado}{Color de fondo del encabezado.}
 
-\item{color_total}{Color de fondo para la fila de totales si se incluye (por defecto "#F5F5F5")}
+\item{color_total}{Color de fondo de la fila Total.}
 
-\item{intervalo_cerrado}{Lógico. Si TRUE, usa formato \link{a b} para intervalos cerrados en ambos extremos}
+\item{mostrar_total}{Lógico. Si \code{TRUE} añade una fila Total al final.}
 
-\item{labels}{Vector de caracteres con etiquetas personalizadas para los intervalos}
+\item{intervalo_cerrado}{Lógico. Si \code{TRUE} escribe los intervalos como \verb{[a b]}.}
 
-\item{tabla_rayada}{Lógico. Si TRUE, aplica estilo rayado a las filas de la tabla (por defecto TRUE)}
+\item{labels}{Etiquetas propias para los intervalos (una por intervalo).}
 
-\item{tabla_hover}{Lógico. Si TRUE, aplica efecto hover a las filas (por defecto TRUE)}
+\item{tabla_rayada, tabla_hover}{Lógicos. Filas rayadas / resaltado al pasar el
+ratón (solo html).}
 
-\item{ancho_completo}{Lógico. Si TRUE, la tabla ocupa el ancho completo (por defecto FALSE)}
+\item{ancho_completo}{Lógico. Si \code{TRUE} la tabla ocupa todo el ancho.}
 
-\item{mostrar_porcentaje}{Lógico. Si TRUE, muestra el símbolo \% en los porcentajes (por defecto TRUE)}
+\item{mostrar_porcentaje}{Lógico. Si \code{TRUE} añade el símbolo \verb{\%} a hi y Hi.}
 
-\item{mostrar_bordes}{Lógico. Si TRUE, muestra bordes entre columnas (por defecto TRUE)}
+\item{mostrar_bordes}{Lógico. Bordes verticales entre columnas (solo html).}
 
-\item{formato_tabla}{Formato para la tabla: "html", "markdown", "latex" o "simple" (por defecto "html")}
+\item{formato_tabla}{\code{"html"}, \code{"latex"}, \code{"markdown"} o \code{"simple"}
+(\code{"simple"} es la más cómoda para ver en la consola).}
 
-\item{nombres_columnas}{Vector con nombres personalizados para las columnas (por defecto NULL)}
+\item{nombres_columnas}{Vector con 6 nombres para las columnas.}
 
-\item{titulo_tabla}{Título para la tabla (por defecto NULL, no muestra título)}
+\item{titulo_tabla}{Título (caption) de la tabla.}
 
-\item{pie_tabla}{Nota al pie de la tabla (por defecto NULL, no muestra pie)}
+\item{pie_tabla}{Nota al pie de la tabla (html y latex).}
 }
 \value{
-Un objeto de tabla formateado (kable) o una lista con los datos de la tabla y los puntos de corte
+Un objeto \code{tabla_rodas} (una lista) con:
+\itemize{
+\item \verb{$tabla}: data frame con \verb{Intervalo, li, ls, xi, fi, Fi, hi, Hi}
+(li y ls son los límites inferior y superior).
+\item \verb{$puntos_corte}: los cortes usados.
+\item \verb{$k}, \verb{$metodo}, \verb{$digitos}, \verb{$n}: parámetros usados.
+\item \verb{$kable}: la tabla formateada (o \code{NULL}).
+}
+
+Al imprimirlo se ve la tabla formateada; el mismo objeto sirve en la
+consola y en R Markdown / Quarto. Se puede pasar directamente a
+\code{\link[=graficos_cuantitativos]{graficos_cuantitativos()}}.
 }
 \description{
-Esta función genera una tabla de frecuencias completa para una variable continua,
-incluyendo frecuencias absolutas, relativas, acumuladas y marcas de clase.
+Agrupa una variable numérica (continua o discreta con muchos valores) en
+intervalos de clase y calcula, para cada intervalo:
+}
+\details{
+\itemize{
+\item \strong{xi}: marca de clase (punto medio del intervalo)
+\item \strong{fi}: frecuencia absoluta (cuántos datos caen en el intervalo)
+\item \strong{Fi}: frecuencia absoluta acumulada
+\item \strong{hi\%}: frecuencia relativa en porcentaje
+\item \strong{Hi\%}: frecuencia relativa acumulada en porcentaje
+}
+
+El primer intervalo es cerrado en ambos extremos \verb{[a - b]} y los demás son
+abiertos por la izquierda \verb{(a - b]}, como en \code{cut(..., include.lowest = TRUE)}.
 }
 \examples{
-# Datos de ejemplo
-datos_ejemplo <- rnorm(100, mean = 50, sd = 10)
+# Pesos (kg) de 40 estudiantes
+set.seed(123)
+pesos <- round(rnorm(40, mean = 65, sd = 8), 1)
 
-# Tabla básica con 5 intervalos
-tabla_cuantitativa(datos_ejemplo)
+# 1) Tabla básica: el número de intervalos lo decide la regla de Sturges
+tabla_cuantitativa(pesos, formato_tabla = "simple")
 
-# Tabla con 7 intervalos y 3 decimales
-tabla_cuantitativa(datos_ejemplo, k = 7, digitos = 3)
+# 2) Exactamente 5 intervalos y 1 decimal
+tabla_cuantitativa(pesos, k = 5, digitos = 1, formato_tabla = "simple")
 
-# Usar método de Freedman-Diaconis para calcular intervalos
-tabla_cuantitativa(datos_ejemplo, metodo = "fd")
+# 3) Número de intervalos según Freedman-Diaconis
+tabla_cuantitativa(pesos, metodo = "fd", formato_tabla = "simple")
 
-# Definir puntos de corte manualmente
-tabla_cuantitativa(datos_ejemplo, metodo = "manual",
-                   breaks = c(20, 30, 40, 50, 60, 70, 80))
+# 4) Cortes elegidos a mano (deben cubrir del mínimo al máximo)
+tabla_cuantitativa(pesos, metodo = "manual",
+                   breaks = c(40, 50, 60, 70, 80, 90),
+                   formato_tabla = "simple")
 
-# Personalizar aspecto
-tabla_cuantitativa(datos_ejemplo, color_encabezado = "darkblue",
-                   mostrar_porcentaje = TRUE)
+# 5) Guardar el resultado y usar los números
+res <- tabla_cuantitativa(pesos, k = 6, mostrar_tabla = FALSE)
+res$tabla           # data frame con xi, fi, Fi, hi, Hi
+res$puntos_corte    # cortes usados
+res$tabla$fi        # solo las frecuencias absolutas
 
+# 6) Tabla con estilo (en RStudio / R Markdown se ve como tabla HTML)
+tabla_cuantitativa(pesos, k = 6,
+                   titulo_tabla = "Tabla 1. Peso de los estudiantes (kg)",
+                   pie_tabla = "Fuente: datos simulados",
+                   color_encabezado = "darkgreen")
+
+# 7) Pasar la tabla directamente a los gráficos
+graficos_cuantitativos(res, grafico = "histograma")
+
+}
+\seealso{
+\code{\link[=tabla_frecuencia]{tabla_frecuencia()}} para tabla + gráficos en un solo paso,
+\code{\link[=graficos_cuantitativos]{graficos_cuantitativos()}}.
 }

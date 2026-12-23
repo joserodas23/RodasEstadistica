@@ -1,26 +1,33 @@
 Package: RodasEstadistica
 Type: Package
-Title: Visualización de Distribuciones Estadísticas para Inferencia
-Version: 0.1.0
+Title: Tablas y Gráficos para Estadística Descriptiva e Inferencial
+Version: 0.2.0
 Authors@R: person("Jose Luis", "Rodas Cobos", email = "joserds25@gmail.com", role = c("aut", "cre"))
-Description: Herramientas para la visualización de distribuciones estadísticas
-    comúnmente utilizadas en inferencia estadística. Permite graficar las
-    distribuciones Normal, t-Student, Chi-cuadrado y F de Fisher con áreas de
-    rechazo según el nivel de confianza y tipo de prueba especificada.
+Description: Funciones en español para enseñar y aplicar estadística.
+    Construye tablas de frecuencias para variables cualitativas y
+    cuantitativas (con intervalos de clase), gráficos de barras, circulares,
+    histogramas, polígonos de frecuencias, ojivas y diagramas de cajas, y
+    tablas de estadísticos descriptivos. Para inferencia, grafica las
+    distribuciones Normal, t de Student, Chi-cuadrado y F de Fisher con sus
+    regiones de rechazo, valores críticos y la decisión sobre la hipótesis nula.
 License: GPL-3
 Encoding: UTF-8
-LazyData: true
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
-Imports: 
-    ggplot2,
-    scales,
-    dplyr,
+Depends:
+    R (>= 4.1.0)
+Imports:
+    ggplot2 (>= 3.4.0),
+    scales (>= 1.1.0),
     kableExtra,
-    stats
+    grDevices,
+    stats,
+    utils
 Suggests:
     testthat (>= 3.0.0),
     knitr,
-    rmarkdown
+    rmarkdown,
+    gridExtra,
+    RColorBrewer
 Config/testthat/edition: 3
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.1

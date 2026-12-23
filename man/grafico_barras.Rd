@@ -2,20 +2,23 @@
 % Please edit documentation in R/grafico_barras.R
 \name{grafico_barras}
 \alias{grafico_barras}
-\title{Crea gráficos de barras personalizados para variables cualitativas}
+\title{Gráfico de barras para una variable cualitativa}
 \usage{
 grafico_barras(
   datos,
   ordenar = "frecuencia",
   decrecer = TRUE,
+  niveles = NULL,
   colores = NULL,
-  titulo_grafico = "Distribución de Frecuencias",
+  titulo_grafico = "Distribución de frecuencias",
   subtitulo_grafico = NULL,
   caption_grafico = NULL,
   eje_x_nombre = "Categorías",
-  eje_y_nombre = "Porcentaje (\%)",
+  eje_y_nombre = NULL,
   mostrar_grilla = TRUE,
   mostrar_valores = TRUE,
+  tipo_valor = "porcentaje",
+  horizontal = FALSE,
   tamano_texto_valores = 3.5,
   tamano_texto_ejes = 10,
   tamano_texto_titulo = 14,
@@ -26,66 +29,79 @@ grafico_barras(
 )
 }
 \arguments{
-\item{datos}{Vector con los datos categóricos a analizar}
+\item{datos}{Vector de caracteres o factor. Los \code{NA} se eliminan.}
 
-\item{ordenar}{Método para ordenar las categorías: "ninguno", "alfabetico", "frecuencia" (por defecto "frecuencia")}
+\item{ordenar}{\code{"frecuencia"} (por defecto), \code{"alfabetico"} (por nombre) o
+\code{"ninguno"} (orden de \code{niveles}, del factor, o alfabético).}
 
-\item{decrecer}{Lógico. Si TRUE y ordenar="frecuencia", ordena de mayor a menor frecuencia (por defecto TRUE)}
+\item{decrecer}{Lógico. Con \code{ordenar = "frecuencia"}, de mayor a menor.}
 
-\item{colores}{Vector de colores para las barras o un nombre de paleta de RColorBrewer}
+\item{niveles}{Vector con el orden de las categorías (útil para ordinales,
+junto con \code{ordenar = "ninguno"}).}
 
-\item{titulo_grafico}{Título para el gráfico (por defecto "Distribución de Frecuencias")}
+\item{colores}{\code{NULL} (paleta suave), un nombre de paleta de RColorBrewer
+(por ejemplo \code{"Set2"}), un solo color para todas las barras, o un vector
+de colores (con nombres para asignarlos a cada categoría).}
 
-\item{subtitulo_grafico}{Subtítulo para el gráfico (por defecto NULL)}
+\item{titulo_grafico, subtitulo_grafico, caption_grafico}{Textos del gráfico.}
 
-\item{caption_grafico}{Caption (pie de gráfico) para el gráfico (por defecto NULL)}
+\item{eje_x_nombre, eje_y_nombre}{Nombres de los ejes.}
 
-\item{eje_x_nombre}{Nombre personalizado para el eje X (por defecto "Categorías")}
+\item{mostrar_grilla}{Lógico. Cuadrícula horizontal.}
 
-\item{eje_y_nombre}{Nombre personalizado para el eje Y (por defecto "Porcentaje (\%)")}
+\item{mostrar_valores}{Lógico. Etiqueta sobre cada barra.}
 
-\item{mostrar_grilla}{Lógico. Si TRUE, muestra líneas de cuadrícula horizontales (por defecto TRUE)}
+\item{tipo_valor}{Qué mide el eje Y: \code{"porcentaje"} o \code{"frecuencia"}.}
 
-\item{mostrar_valores}{Lógico. Si TRUE, muestra valores sobre las barras (por defecto TRUE)}
+\item{horizontal}{Lógico. Barras horizontales (útil con nombres largos).}
 
-\item{tamano_texto_valores}{Tamaño del texto para los valores sobre las barras (por defecto 3.5)}
+\item{tamano_texto_valores, tamano_texto_ejes, tamano_texto_titulo}{Tamaños de texto.}
 
-\item{tamano_texto_ejes}{Tamaño del texto en los ejes (por defecto 10)}
+\item{ancho_barras}{Ancho de las barras, entre 0 y 1.}
 
-\item{tamano_texto_titulo}{Tamaño del texto del título (por defecto 14)}
+\item{color_fondo}{Color de fondo.}
 
-\item{ancho_barras}{Ancho de las barras entre 0 y 1 (por defecto 0.7)}
-
-\item{color_fondo}{Color de fondo del gráfico (por defecto "white")}
-
-\item{valor_y_min}{Valor mínimo para el eje Y (por defecto NULL, se calcula automáticamente)}
-
-\item{valor_y_max}{Valor máximo para el eje Y (por defecto NULL, se calcula automáticamente)}
+\item{valor_y_min, valor_y_max}{Límites del eje Y (opcional).}
 }
 \value{
-Un objeto ggplot2 que puede ser modificado con funciones adicionales de ggplot2
+Un objeto \code{ggplot}, que se puede seguir modificando con \code{+}.
 }
 \description{
-Esta función genera gráficos de barras para variables cualitativas o categóricas,
-con líneas de cuadrícula horizontales y sin bordes, mostrando porcentajes y frecuencias absolutas.
+Dibuja una barra por categoría con su porcentaje y, entre paréntesis, su
+frecuencia absoluta, por ejemplo \verb{40\% (8)}. Sin bordes y con cuadrícula
+horizontal suave.
 }
 \examples{
-# Datos de ejemplo
-especies <- c("Anchoveta", "Caballa", "Jurel", "Merluza", "Sardina",
-             "Anchoveta", "Caballa", "Jurel", "Merluza", "Sardina")
+especies <- c("Anchoveta", "Caballa", "Jurel", "Anchoveta", "Sardina",
+              "Anchoveta", "Caballa", "Jurel", "Anchoveta", "Merluza")
 
-# Gráfico básico
-grafico_barras_personalizado(especies)
+# 1) Gráfico básico: ordenado de mayor a menor frecuencia
+grafico_barras(especies)
 
-# Gráfico con personalización
-colores_personalizados <- c("Anchoveta" = "#ff9999", "Caballa" = "#cccc00",
-                           "Jurel" = "#00cc99", "Merluza" = "#3399ff",
-                           "Sardina" = "#cc99ff")
-grafico_barras_personalizado(
-  especies,
-  titulo_grafico = "Distribución de Especies",
-  subtitulo_grafico = "Figura 01 - Porcentajes y Frecuencias",
-  colores = colores_personalizados
-)
+# 2) Ordenado alfabéticamente y con título
+grafico_barras(especies, ordenar = "alfabetico",
+               titulo_grafico = "Especies capturadas",
+               subtitulo_grafico = "Figura 1. Porcentaje y número de capturas")
 
+# 3) Eje Y con frecuencias absolutas y paleta de RColorBrewer
+grafico_barras(especies, tipo_valor = "frecuencia", colores = "Set2",
+               eje_y_nombre = "N\u00famero de capturas")
+
+# 4) Un color propio para cada especie
+grafico_barras(especies, colores = c(Anchoveta = "#1b9e77", Caballa = "#d95f02",
+                                     Jurel = "#7570b3", Sardina = "#e7298a",
+                                     Merluza = "#66a61e"))
+
+# 5) Variable ordinal en su orden natural y barras horizontales
+nivel <- c("Medio", "Alto", "Bajo", "Medio", "Medio", "Alto")
+grafico_barras(nivel, ordenar = "ninguno", niveles = c("Bajo", "Medio", "Alto"),
+               horizontal = TRUE, colores = "steelblue")
+
+# 6) Modificar el gráfico con ggplot2
+g <- grafico_barras(especies)
+g + ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
+
+}
+\seealso{
+\code{\link[=tabla_cualitativa]{tabla_cualitativa()}}, \code{\link[=grafico_circular]{grafico_circular()}}
 }

@@ -2,11 +2,11 @@
 % Please edit documentation in R/tabla_frecuencia.R
 \name{tabla_frecuencia}
 \alias{tabla_frecuencia}
-\title{Crea una tabla de frecuencias con intervalos de clase}
+\title{Tabla de frecuencias por intervalos y sus gráficos en un solo paso}
 \usage{
 tabla_frecuencia(
   datos,
-  k = 5,
+  k = NULL,
   digitos = 2,
   metodo = "sturges",
   breaks = NULL,
@@ -25,78 +25,84 @@ tabla_frecuencia(
 )
 }
 \arguments{
-\item{datos}{Vector numérico con los datos a analizar}
+\item{datos}{Vector numérico. Los \code{NA} se eliminan.}
 
-\item{k}{Número de intervalos o clases deseados (por defecto 5)}
+\item{k}{Número de intervalos. Si es \code{NULL} (por defecto) lo decide \code{metodo}.
+Si se indica un número, se usan exactamente \code{k} intervalos de igual amplitud.}
 
-\item{digitos}{Número de decimales a mostrar en los resultados (por defecto 2)}
+\item{digitos}{Decimales a mostrar en límites, marcas y porcentajes.}
 
-\item{metodo}{Método para calcular los breaks ("sturges", "fd", "scott" o "manual")}
+\item{metodo}{Regla para calcular el número de intervalos cuando \code{k = NULL}:
+\code{"sturges"} (1 + 3.322·log10(n)), \code{"fd"} (Freedman-Diaconis), \code{"scott"},
+o \code{"manual"} para usar los cortes de \code{breaks}.}
 
-\item{breaks}{Vector de puntos de corte (solo si metodo="manual")}
+\item{breaks}{Vector de puntos de corte (solo con \code{metodo = "manual"}).
+Debe cubrir desde el dato mínimo hasta el máximo.}
 
-\item{mostrar_tabla}{Lógico. Si TRUE, muestra la tabla formateada con kableExtra}
+\item{mostrar_tabla}{Lógico. Si \code{TRUE} muestra la tabla y los gráficos.}
 
-\item{color_encabezado}{Color para el encabezado de la tabla (por defecto "steelblue")}
+\item{color_encabezado}{Color de fondo del encabezado.}
 
-\item{grafico}{Tipo de gráfico a generar: "ninguno", "histograma", "poligono", "ojiva", o "todos"}
+\item{grafico}{\code{"ninguno"}, \code{"histograma"}, \code{"poligono"}, \code{"ojiva"} o
+\code{"todos"} (los tres).}
 
-\item{color_grafico}{Color principal para los gráficos (por defecto "steelblue")}
+\item{color_grafico}{Color de los gráficos.}
 
-\item{titulo_grafico}{Título para los gráficos (por defecto NULL, usa un título genérico)}
+\item{titulo_grafico, subtitulo_grafico, caption_grafico}{Textos de los gráficos.}
 
-\item{subtitulo_grafico}{Subtítulo para los gráficos (por defecto NULL)}
+\item{eje_x_nombre, eje_y_nombre}{Nombres de los ejes de los gráficos.}
 
-\item{caption_grafico}{Caption (pie de gráfico) para los gráficos (por defecto NULL)}
+\item{intervalo_cerrado}{Lógico. Si \code{TRUE} escribe los intervalos como \verb{[a b]}.}
 
-\item{eje_x_nombre}{Nombre personalizado para el eje X (por defecto NULL, usa nombres genéricos)}
+\item{labels}{Etiquetas propias para los intervalos (una por intervalo).}
 
-\item{eje_y_nombre}{Nombre personalizado para el eje Y (por defecto NULL, usa nombres genéricos)}
-
-\item{intervalo_cerrado}{Lógico. Si TRUE, usa formato \link{a b} para intervalos cerrados en ambos extremos}
-
-\item{labels}{Vector de caracteres con etiquetas personalizadas para los intervalos}
-
-\item{formato_tabla}{Formato para la tabla: "html", "markdown", "latex" o "simple" (por defecto "html")}
+\item{formato_tabla}{\code{"html"}, \code{"latex"}, \code{"markdown"} o \code{"simple"}
+(\code{"simple"} es la más cómoda para ver en la consola).}
 }
 \value{
-Una lista con dos elementos: tabla (data frame con la tabla de frecuencias) y graficos (lista de objetos ggplot si se solicitaron)
+Un objeto \code{tabla_rodas} con todo lo de \code{\link[=tabla_cuantitativa]{tabla_cuantitativa()}} más
+\verb{$graficos}, una lista con los gráficos \code{ggplot} pedidos.
 }
 \description{
-Esta función genera una tabla de frecuencias completa para una variable continua,
-incluyendo frecuencias absolutas, relativas, acumuladas y marcas de clase.
+Atajo que combina \code{\link[=tabla_cuantitativa]{tabla_cuantitativa()}} y \code{\link[=graficos_cuantitativos]{graficos_cuantitativos()}}:
+construye la tabla de frecuencias (xi, fi, Fi, hi\%, Hi\%) y, si se pide,
+el histograma, el polígono de frecuencias y la ojiva con los mismos intervalos.
 }
 \examples{
-# Datos de ejemplo
-datos_ejemplo <- rnorm(100, mean = 50, sd = 10)
+# Tiempo (minutos) que tardan 50 clientes en ser atendidos
+set.seed(42)
+tiempos <- round(rexp(50, rate = 1/8), 1)
 
-# Tabla básica con 5 intervalos
-tabla_frecuencia(datos_ejemplo)
+# 1) Solo la tabla (intervalos según Sturges)
+tabla_frecuencia(tiempos, formato_tabla = "simple")
 
-# Tabla con 7 intervalos y 3 decimales
-tabla_frecuencia(datos_ejemplo, k = 7, digitos = 3)
+# 2) Tabla + histograma
+tabla_frecuencia(tiempos, k = 6, grafico = "histograma", formato_tabla = "simple")
 
-# Usar método de Freedman-Diaconis para calcular intervalos
-tabla_frecuencia(datos_ejemplo, metodo = "fd")
+# 3) Tabla + histograma, polígono y ojiva con un título común
+tabla_frecuencia(tiempos, k = 6, grafico = "todos",
+                 titulo_grafico = "Tiempo de atención",
+                 eje_x_nombre = "Minutos",
+                 formato_tabla = "simple")
 
-# Definir puntos de corte manualmente
-tabla_frecuencia(datos_ejemplo, metodo = "manual",
-                 breaks = c(20, 30, 40, 50, 60, 70, 80))
+# 4) Intervalos escritos como [a b] y cortes manuales
+tabla_frecuencia(tiempos, metodo = "manual",
+                 breaks = seq(0, 60, by = 10),
+                 intervalo_cerrado = TRUE,
+                 formato_tabla = "simple")
 
-# Generar tabla con histograma
-tabla_frecuencia(datos_ejemplo, grafico = "histograma")
+# 5) Etiquetas propias (una por intervalo: aquí 3 intervalos)
+tabla_frecuencia(tiempos, metodo = "manual",
+                 breaks = c(0, 5, 15, 60),
+                 labels = c("Rápido", "Normal", "Lento"),
+                 formato_tabla = "simple")
 
-# Generar todos los gráficos con colores personalizados
-tabla_frecuencia(datos_ejemplo, grafico = "todos",
-                 color_grafico = "darkblue",
-                 titulo_grafico = "Análisis de mi variable")
+# 6) Guardar el resultado sin mostrar nada y usar sus partes
+res <- tabla_frecuencia(tiempos, grafico = "todos", mostrar_tabla = FALSE)
+res$tabla               # números
+res$graficos$ojiva      # un gráfico concreto
 
-# Usar intervalos cerrados en ambos extremos [a b]
-tabla_frecuencia(datos_ejemplo, intervalo_cerrado = TRUE)
-
-# Usar etiquetas personalizadas
-tabla_frecuencia(datos_ejemplo, metodo = "manual",
-                 breaks = c(20, 30, 40, 50, 60, 70, 80),
-                 labels = c("[0 8]", "[9 15]", "[16 25]"))
-
+}
+\seealso{
+\code{\link[=tabla_cuantitativa]{tabla_cuantitativa()}}, \code{\link[=graficos_cuantitativos]{graficos_cuantitativos()}}
 }

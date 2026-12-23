@@ -1,60 +1,102 @@
-#' Crea una tabla de frecuencias con intervalos de clase
+#' Tabla de frecuencias por intervalos para una variable cuantitativa
 #'
-#' Esta función genera una tabla de frecuencias completa para una variable continua,
-#' incluyendo frecuencias absolutas, relativas, acumuladas y marcas de clase.
+#' Agrupa una variable numérica (continua o discreta con muchos valores) en
+#' intervalos de clase y calcula, para cada intervalo:
 #'
-#' @param datos Vector numérico con los datos a analizar
-#' @param k Número de intervalos o clases deseados (por defecto 5)
-#' @param digitos Número de decimales a mostrar en los resultados (por defecto 2)
-#' @param metodo Método para calcular los breaks ("sturges", "fd", "scott" o "manual")
-#' @param breaks Vector de puntos de corte (solo si metodo="manual")
-#' @param mostrar_tabla Lógico. Si TRUE, muestra la tabla formateada
-#' @param color_encabezado Color para el encabezado de la tabla (por defecto "steelblue")
-#' @param color_total Color de fondo para la fila de totales si se incluye (por defecto "#F5F5F5")
-#' @param intervalo_cerrado Lógico. Si TRUE, usa formato [a b] para intervalos cerrados en ambos extremos
-#' @param labels Vector de caracteres con etiquetas personalizadas para los intervalos
-#' @param tabla_rayada Lógico. Si TRUE, aplica estilo rayado a las filas de la tabla (por defecto TRUE)
-#' @param tabla_hover Lógico. Si TRUE, aplica efecto hover a las filas (por defecto TRUE)
-#' @param ancho_completo Lógico. Si TRUE, la tabla ocupa el ancho completo (por defecto FALSE)
-#' @param mostrar_porcentaje Lógico. Si TRUE, muestra el símbolo % en los porcentajes (por defecto TRUE)
-#' @param mostrar_bordes Lógico. Si TRUE, muestra bordes entre columnas (por defecto TRUE)
-#' @param formato_tabla Formato para la tabla: "html", "markdown", "latex" o "simple" (por defecto "html")
-#' @param nombres_columnas Vector con nombres personalizados para las columnas (por defecto NULL)
-#' @param titulo_tabla Título para la tabla (por defecto NULL, no muestra título)
-#' @param pie_tabla Nota al pie de la tabla (por defecto NULL, no muestra pie)
+#' * **xi**: marca de clase (punto medio del intervalo)
+#' * **fi**: frecuencia absoluta (cuántos datos caen en el intervalo)
+#' * **Fi**: frecuencia absoluta acumulada
+#' * **hi%**: frecuencia relativa en porcentaje
+#' * **Hi%**: frecuencia relativa acumulada en porcentaje
 #'
-#' @return Un objeto de tabla formateado (kable) o una lista con los datos de la tabla y los puntos de corte
+#' El primer intervalo es cerrado en ambos extremos `[a - b]` y los demás son
+#' abiertos por la izquierda `(a - b]`, como en `cut(..., include.lowest = TRUE)`.
+#'
+#' @param datos Vector numérico. Los `NA` se eliminan.
+#' @param k Número de intervalos. Si es `NULL` (por defecto) lo decide `metodo`.
+#'   Si se indica un número, se usan exactamente `k` intervalos de igual amplitud.
+#' @param digitos Decimales a mostrar en límites, marcas y porcentajes.
+#' @param metodo Regla para calcular el número de intervalos cuando `k = NULL`:
+#'   `"sturges"` (1 + 3.322·log10(n)), `"fd"` (Freedman-Diaconis), `"scott"`,
+#'   o `"manual"` para usar los cortes de `breaks`.
+#' @param breaks Vector de puntos de corte (solo con `metodo = "manual"`).
+#'   Debe cubrir desde el dato mínimo hasta el máximo.
+#' @param mostrar_tabla Lógico. Si `TRUE` se crea y muestra la tabla formateada.
+#'   Si `FALSE` solo se devuelven los números, sin mostrar nada.
+#' @param color_encabezado Color de fondo del encabezado.
+#' @param color_total Color de fondo de la fila Total.
+#' @param mostrar_total Lógico. Si `TRUE` añade una fila Total al final.
+#' @param intervalo_cerrado Lógico. Si `TRUE` escribe los intervalos como `[a b]`.
+#' @param labels Etiquetas propias para los intervalos (una por intervalo).
+#' @param tabla_rayada,tabla_hover Lógicos. Filas rayadas / resaltado al pasar el
+#'   ratón (solo html).
+#' @param ancho_completo Lógico. Si `TRUE` la tabla ocupa todo el ancho.
+#' @param mostrar_porcentaje Lógico. Si `TRUE` añade el símbolo `%` a hi y Hi.
+#' @param mostrar_bordes Lógico. Bordes verticales entre columnas (solo html).
+#' @param formato_tabla `"html"`, `"latex"`, `"markdown"` o `"simple"`
+#'   (`"simple"` es la más cómoda para ver en la consola).
+#' @param nombres_columnas Vector con 6 nombres para las columnas.
+#' @param titulo_tabla Título (caption) de la tabla.
+#' @param pie_tabla Nota al pie de la tabla (html y latex).
+#'
+#' @return Un objeto `tabla_rodas` (una lista) con:
+#'   * `$tabla`: data frame con `Intervalo, li, ls, xi, fi, Fi, hi, Hi`
+#'     (li y ls son los límites inferior y superior).
+#'   * `$puntos_corte`: los cortes usados.
+#'   * `$k`, `$metodo`, `$digitos`, `$n`: parámetros usados.
+#'   * `$kable`: la tabla formateada (o `NULL`).
+#'
+#'   Al imprimirlo se ve la tabla formateada; el mismo objeto sirve en la
+#'   consola y en R Markdown / Quarto. Se puede pasar directamente a
+#'   [graficos_cuantitativos()].
+#'
+#' @seealso [tabla_frecuencia()] para tabla + gráficos en un solo paso,
+#'   [graficos_cuantitativos()].
 #'
 #' @examples
-#' # Datos de ejemplo
-#' datos_ejemplo <- rnorm(100, mean = 50, sd = 10)
+#' # Pesos (kg) de 40 estudiantes
+#' set.seed(123)
+#' pesos <- round(rnorm(40, mean = 65, sd = 8), 1)
 #'
-#' # Tabla básica con 5 intervalos
-#' tabla_cuantitativa(datos_ejemplo)
+#' # 1) Tabla básica: el número de intervalos lo decide la regla de Sturges
+#' tabla_cuantitativa(pesos, formato_tabla = "simple")
 #'
-#' # Tabla con 7 intervalos y 3 decimales
-#' tabla_cuantitativa(datos_ejemplo, k = 7, digitos = 3)
+#' # 2) Exactamente 5 intervalos y 1 decimal
+#' tabla_cuantitativa(pesos, k = 5, digitos = 1, formato_tabla = "simple")
 #'
-#' # Usar método de Freedman-Diaconis para calcular intervalos
-#' tabla_cuantitativa(datos_ejemplo, metodo = "fd")
+#' # 3) Número de intervalos según Freedman-Diaconis
+#' tabla_cuantitativa(pesos, metodo = "fd", formato_tabla = "simple")
 #'
-#' # Definir puntos de corte manualmente
-#' tabla_cuantitativa(datos_ejemplo, metodo = "manual",
-#'                    breaks = c(20, 30, 40, 50, 60, 70, 80))
+#' # 4) Cortes elegidos a mano (deben cubrir del mínimo al máximo)
+#' tabla_cuantitativa(pesos, metodo = "manual",
+#'                    breaks = c(40, 50, 60, 70, 80, 90),
+#'                    formato_tabla = "simple")
 #'
-#' # Personalizar aspecto
-#' tabla_cuantitativa(datos_ejemplo, color_encabezado = "darkblue",
-#'                    mostrar_porcentaje = TRUE)
+#' # 5) Guardar el resultado y usar los números
+#' res <- tabla_cuantitativa(pesos, k = 6, mostrar_tabla = FALSE)
+#' res$tabla           # data frame con xi, fi, Fi, hi, Hi
+#' res$puntos_corte    # cortes usados
+#' res$tabla$fi        # solo las frecuencias absolutas
+#'
+#' # 6) Tabla con estilo (en RStudio / R Markdown se ve como tabla HTML)
+#' tabla_cuantitativa(pesos, k = 6,
+#'                    titulo_tabla = "Tabla 1. Peso de los estudiantes (kg)",
+#'                    pie_tabla = "Fuente: datos simulados",
+#'                    color_encabezado = "darkgreen")
+#'
+#' # 7) Pasar la tabla directamente a los gráficos
+#' graficos_cuantitativos(res, grafico = "histograma")
 #'
 #' @export
 tabla_cuantitativa <- function(datos,
-                               k = 5,
+                               k = NULL,
                                digitos = 2,
                                metodo = "sturges",
                                breaks = NULL,
                                mostrar_tabla = TRUE,
                                color_encabezado = "steelblue",
                                color_total = "#F5F5F5",
+                               mostrar_total = TRUE,
                                intervalo_cerrado = FALSE,
                                labels = NULL,
                                tabla_rayada = TRUE,
@@ -67,216 +109,58 @@ tabla_cuantitativa <- function(datos,
                                titulo_tabla = NULL,
                                pie_tabla = NULL) {
 
-  # Definir el operador %>% localmente si magrittr no está disponible
-  `%>%` <- function(lhs, rhs) {
-    lhs <- force(lhs)
-    if (is.function(rhs)) {
-      rhs(lhs)
-    } else {
-      eval(substitute(rhs(lhs)), envir = parent.frame())
-    }
-  }
-
-  # Validar parámetros
-  if (!is.numeric(datos)) {
-    stop("Los datos deben ser numéricos")
-  }
-
-  if (!metodo %in% c("sturges", "fd", "scott", "manual")) {
-    stop("El método debe ser 'sturges', 'fd', 'scott' o 'manual'")
-  }
-
-  if (metodo == "manual" && is.null(breaks)) {
-    stop("Si el método es 'manual', debe proporcionar los puntos de corte en 'breaks'")
-  }
-
-  if (!formato_tabla %in% c("html", "markdown", "latex", "simple")) {
-    stop("El formato de tabla debe ser 'html', 'markdown', 'latex' o 'simple'")
-  }
-
-  # Eliminar valores NA
+  if (!is.numeric(datos)) stop("'datos' debe ser un vector numerico", call. = FALSE)
   datos <- datos[!is.na(datos)]
+  if (length(datos) == 0) stop("No hay datos (todos son NA o el vector esta vacio)", call. = FALSE)
 
-  # Determinar puntos de corte según el método
-  if (metodo == "manual") {
-    puntos_corte <- breaks
-  } else {
-    # Si el usuario especifica k, siempre usar ese valor para el número de intervalos
-    # independientemente del método
-    rango <- range(datos)
-    puntos_corte <- seq(from = rango[1], to = rango[2], length.out = k + 1)
-  }
+  cortes <- .calcular_cortes(datos, k = k, metodo = metodo, breaks = breaks)
+  tabla <- .tabla_intervalos(datos, cortes, digitos = digitos,
+                             cerrado = intervalo_cerrado, labels = labels)
 
-  # Evitar notación científica
-  options(scipen = 999)
-
-  # Crear etiquetas de intervalos
-  if (metodo == "manual" && !is.null(labels)) {
-    # Si se proporcionan etiquetas personalizadas, usarlas
-    etiquetas_intervalos <- labels
-  } else {
-    # Determinar el tipo de formato de intervalo a usar
-    if (intervalo_cerrado) {
-      # Formato [a b]
-      etiquetas_intervalos <- paste0("[", round(head(puntos_corte, -1), digitos),
-                                     " ",
-                                     round(tail(puntos_corte, -1), digitos), "]")
-    } else {
-      # Formato tradicional (a - b]
-      etiquetas_intervalos <- paste0("(", round(head(puntos_corte, -1), digitos),
-                                     " - ",
-                                     round(tail(puntos_corte, -1), digitos), "]")
-    }
-  }
-
-  # Crear intervalos y calcular frecuencias
-  intervalos <- cut(datos,
-                    breaks = puntos_corte,
-                    labels = etiquetas_intervalos,
-                    include.lowest = TRUE)
-
-  tabla_frec <- table(intervalos)
-
-  # Obtener marcas de clase
-  marcas_clase <- hist(datos, breaks = puntos_corte, plot = FALSE)$mids
-
-  # Crear data frame con todas las estadísticas
-  tabla_final <- data.frame(
-    Intervalo = names(tabla_frec),
-    xi = round(marcas_clase, digitos),
-    fi = as.numeric(tabla_frec),
-    Fi = cumsum(as.numeric(tabla_frec)),
-    hi = round((as.numeric(tabla_frec) / sum(tabla_frec)) * 100, digitos),
-    Hi = round(cumsum((as.numeric(tabla_frec) / sum(tabla_frec)) * 100), digitos)
-  )
-
-  # Formatear los porcentajes si se requiere mostrar el símbolo %
-  if (mostrar_porcentaje) {
-    tabla_final$hi <- paste0(tabla_final$hi, "%")
-    tabla_final$Hi <- paste0(tabla_final$Hi, "%")
-  }
-
-  # Usar nombres de columnas personalizados si se proporcionan
-  if (is.null(nombres_columnas)) {
-    nombres_columnas <- c("Intervalo", "Marca de clase", "fi", "Fi", "hi", "Hi")
-  }
-
-  # Determinar si estamos en un contexto Quarto/RMarkdown
-  in_rmarkdown <- tryCatch({
-    !is.null(knitr::opts_knit$get("rmarkdown.version"))
-  }, error = function(e) FALSE)
-
-  in_quarto <- tryCatch({
-    !is.null(knitr::opts_knit$get("quarto.version"))
-  }, error = function(e) FALSE)
-
-  # Crear un objeto resultado que contenga la tabla y parámetros importantes
-  resultado <- list(
-    tabla = tabla_final,
-    puntos_corte = puntos_corte,
-    k = k,
+  resultado <- .nueva_tabla_rodas(
+    tabla = tabla,
+    puntos_corte = cortes,
+    k = length(cortes) - 1,
     metodo = metodo,
-    digitos = digitos
+    digitos = digitos,
+    n = length(datos),
+    kable = NULL
   )
 
-  # Si no se requiere mostrar la tabla formateada, devolver solo el resultado
-  if (!mostrar_tabla) {
-    return(resultado)
+  if (!mostrar_tabla) return(invisible(resultado))
+
+  # Data frame que se muestra (sin li / ls, con fila Total opcional)
+  mostrar <- tabla[, c("Intervalo", "xi", "fi", "Fi", "hi", "Hi")]
+  fmt <- function(v) format(round(v, digitos), nsmall = digitos, trim = TRUE)
+  mostrar$xi <- fmt(mostrar$xi)
+  mostrar$hi <- fmt(mostrar$hi)
+  mostrar$Hi <- fmt(mostrar$Hi)
+  if (mostrar_total) {
+    mostrar <- rbind(mostrar, data.frame(Intervalo = "Total", xi = "", fi = sum(tabla$fi),
+                                         Fi = NA, hi = fmt(100), Hi = ""))
+    mostrar$Fi <- ifelse(is.na(mostrar$Fi), "", mostrar$Fi)
+  }
+  if (mostrar_porcentaje) {
+    mostrar$hi <- ifelse(mostrar$hi == "", "", paste0(mostrar$hi, "%"))
+    mostrar$Hi <- ifelse(mostrar$Hi == "", "", paste0(mostrar$Hi, "%"))
+  }
+  if (is.null(nombres_columnas)) {
+    nombres_columnas <- c("Intervalo", "Marca de clase (xi)", "fi", "Fi", "hi%", "Hi%")
   }
 
-  # Verificar si kableExtra está disponible
-  has_kableExtra <- requireNamespace("kableExtra", quietly = TRUE)
-
-  if (!has_kableExtra) {
-    warning("Se requiere el paquete 'kableExtra' para formatear tablas. Se mostrará una tabla simple.")
-    # Usar knitr::kable si está disponible
-    if (requireNamespace("knitr", quietly = TRUE)) {
-      tabla_mostrada <- knitr::kable(
-        tabla_final,
-        col.names = nombres_columnas,
-        format = formato_tabla,
-        caption = titulo_tabla
-      )
-
-      # Devolver según el contexto
-      if (in_rmarkdown || in_quarto) {
-        return(tabla_mostrada)
-      } else {
-        print(tabla_mostrada)
-        invisible(resultado)
-      }
-    } else {
-      # Si ni siquiera knitr está disponible, mostrar la tabla básica
-      print(tabla_final)
-      invisible(resultado)
-    }
-  } else {
-    # Crear la tabla formateada con kableExtra
-    tabla_mostrada <- kableExtra::kbl(
-      tabla_final,
-      col.names = nombres_columnas,
-      align = c("l", "c", "c", "c", "c", "c"),  # Primera columna a la izquierda, resto centradas
-      format = formato_tabla,
-      escape = FALSE,  # Evitar que se escape el HTML
-      caption = titulo_tabla
-    )
-
-    # Aplicar estilo según el formato
-    if (formato_tabla %in% c("html", "markdown", "latex")) {
-      # Configurar opciones de bootstrap
-      bootstrap_options <- c()
-      if (tabla_rayada) bootstrap_options <- c(bootstrap_options, "striped")
-      if (tabla_hover) bootstrap_options <- c(bootstrap_options, "hover")
-
-      # Aplicar estilos básicos
-      tabla_mostrada <- kableExtra::kable_styling(
-        tabla_mostrada,
-        bootstrap_options = bootstrap_options,
-        full_width = ancho_completo,
-        position = "center"
-      )
-
-      # Aplicar color al encabezado
-      tabla_mostrada <- kableExtra::row_spec(
-        tabla_mostrada,
-        0,
-        background = color_encabezado,
-        color = "white",
-        bold = TRUE
-      )
-
-      # Agregar bordes a la tabla si se solicita
-      if (mostrar_bordes && formato_tabla == "html") {
-        for (i in 1:5) {  # Agregar bordes a las primeras 5 columnas
-          tabla_mostrada <- kableExtra::column_spec(
-            tabla_mostrada,
-            i,
-            border_right = TRUE
-          )
-        }
-      }
-
-      # Agregar nota al pie si se proporciona
-      if (!is.null(pie_tabla) && formato_tabla %in% c("html", "latex")) {
-        tabla_mostrada <- kableExtra::footnote(
-          tabla_mostrada,
-          general = pie_tabla,
-          general_title = "",
-          footnote_as_chunk = TRUE
-        )
-      }
-    }
-
-    # Mostrar la tabla según el contexto
-    if (in_rmarkdown || in_quarto) {
-      # Devolver el objeto para documentos R Markdown o Quarto
-      return(tabla_mostrada)
-    } else {
-      # En la consola, imprimir la tabla
-      print(tabla_mostrada)
-
-      # Devolver invisiblemente para asignación
-      invisible(resultado)
-    }
-  }
+  resultado$kable <- .formatear_kable(
+    mostrar,
+    nombres_columnas = nombres_columnas,
+    alineacion = c("l", rep("c", 5)),
+    formato_tabla = formato_tabla,
+    titulo_tabla = titulo_tabla,
+    pie_tabla = pie_tabla,
+    color_encabezado = color_encabezado,
+    color_total = if (mostrar_total) color_total else NULL,
+    tabla_rayada = tabla_rayada,
+    tabla_hover = tabla_hover,
+    ancho_completo = ancho_completo,
+    mostrar_bordes = mostrar_bordes
+  )
+  resultado
 }

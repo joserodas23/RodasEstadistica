@@ -2,7 +2,7 @@
 % Please edit documentation in R/tabla_descriptivo.R
 \name{tabla_descriptivo}
 \alias{tabla_descriptivo}
-\title{Crear una tabla descriptiva a partir de un resumen estadístico}
+\title{Tabla formateada a partir de un resumen de estadísticas descriptivas}
 \usage{
 tabla_descriptivo(
   resumen,
@@ -11,62 +11,79 @@ tabla_descriptivo(
   nombre_sin_grupo = "Datos globales",
   colores_grupos = c("#e6f7ff", "#fff2e6", "#ffe6e6", "#e6ffe6", "#f7e6ff"),
   caption = "Estadísticas descriptivas",
-  formato = "html"
+  formato = "html",
+  decimales = 2
 )
 }
 \arguments{
-\item{resumen}{Un dataframe que contiene estadísticas descriptivas.}
+\item{resumen}{Data frame con las estadísticas descriptivas.}
 
-\item{columnas_renombrar}{Un vector con nombres para renombrar las columnas.
-Los valores del vector deben corresponder con las columnas existentes en el dataframe,
-y los nombres del vector serán los nuevos nombres de columnas.}
+\item{columnas_renombrar}{Vector con nombre: \code{c(nuevo = "original")}.}
 
-\item{variable_grupo}{Nombre de la columna de agrupación principal (por defecto, la primera columna del dataframe si existe).}
+\item{variable_grupo}{Columna con la que formar los bloques. Por defecto, la
+primera columna de texto/factor si tiene valores repetidos.}
 
-\item{nombre_sin_grupo}{Título para datos sin agrupar.}
+\item{nombre_sin_grupo}{Encabezado cuando no hay grupos.}
 
-\item{colores_grupos}{Vector con colores para los diferentes grupos.}
+\item{colores_grupos}{Colores de fondo de los bloques (se reciclan).}
 
-\item{caption}{Texto para el título de la tabla.}
+\item{caption}{Título de la tabla.}
 
-\item{formato}{Formato de salida, por defecto "html".}
+\item{formato}{\code{"html"} o \code{"latex"}.}
+
+\item{decimales}{Decimales para las columnas numéricas.}
 }
 \value{
-Un objeto kable formateado.
+Un objeto \code{kableExtra} (se muestra al imprimirlo).
 }
 \description{
-Esta función toma un dataframe de resumen estadístico (creado previamente con group_by y summarise)
-y lo convierte en una tabla formateada con kableExtra, con grupos según la primera variable de agrupación.
-También maneja adecuadamente el caso de datos sin agrupar.
+Recibe un data frame con estadísticas ya calculadas (por ejemplo con
+\code{aggregate()} o con \code{dplyr::group_by() |> dplyr::summarise()}) y lo
+presenta como una tabla con estilo:
+}
+\details{
+\itemize{
+\item Redondea las columnas numéricas.
+\item Permite renombrar columnas.
+\item Si hay una columna de grupo con valores repetidos (por ejemplo, varios
+cultivos dentro de cada temperatura), agrupa las filas en bloques con un
+color por grupo.
+\item Si no hay grupos, pone un encabezado general con \code{nombre_sin_grupo}.
+}
+
+Las columnas de texto o factor se consideran variables de agrupación.
 }
 \examples{
-\dontrun{
-# Con datos agrupados
-resumen <- datos \%>\%
-  group_by(Temperatura, Cultivo) \%>\%
-  summarise(
-    n = n(),
-    media = mean(Rendimiento),
-    mediana = median(Rendimiento),
-    desv_est = sd(Rendimiento),
-    .groups = 'drop'
-  )
+# Rendimiento (t/ha) de tres cultivos con dos temperaturas
+datos <- data.frame(
+  Temperatura = rep(c("Baja", "Alta"), each = 9),
+  Cultivo = rep(rep(c("Maíz", "Trigo", "Arroz"), each = 3), times = 2),
+  Rendimiento = c(5.1, 5.3, 4.9, 3.2, 3.5, 3.1, 6.0, 6.2, 5.8,
+                  4.2, 4.0, 4.4, 2.8, 2.6, 3.0, 6.8, 7.1, 6.9)
+)
 
+# 1) Resumen por Temperatura y Cultivo con aggregate() (R base)
+resumen <- aggregate(Rendimiento ~ Temperatura + Cultivo, data = datos,
+                     FUN = function(x) c(n = length(x), media = mean(x), de = sd(x)))
+resumen <- do.call(data.frame, resumen)
+names(resumen) <- c("Temperatura", "Cultivo", "n", "media", "de")
+
+# Tabla agrupada en bloques por Temperatura
 tabla_descriptivo(resumen)
 
-# Con datos sin agrupar
-resumen_simple <- datos \%>\%
-  summarise(
-    n = n(),
-    media = mean(Rendimiento),
-    mediana = median(Rendimiento),
-    desv_est = sd(Rendimiento)
-  )
+# 2) Renombrar columnas (nuevo = "original")
+tabla_descriptivo(resumen,
+                  columnas_renombrar = c(Media = "media", `Desv. est.` = "de"),
+                  caption = "Rendimiento por temperatura y cultivo")
 
-tabla_descriptivo(
-  resumen_simple, 
-  nombre_sin_grupo = "Estadísticas globales"
-)
-}
+# 3) Bloques por Cultivo en vez de Temperatura
+tabla_descriptivo(resumen, variable_grupo = "Cultivo")
+
+# 4) Resumen global, sin grupos
+global <- data.frame(n = nrow(datos),
+                     media = mean(datos$Rendimiento),
+                     mediana = median(datos$Rendimiento),
+                     de = sd(datos$Rendimiento))
+tabla_descriptivo(global, nombre_sin_grupo = "Todos los cultivos")
 
 }
