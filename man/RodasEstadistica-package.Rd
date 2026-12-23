@@ -24,6 +24,14 @@ Funciones en español para enseñar y aplicar estadística.
 \item \code{\link[=tabla_descriptivo]{tabla_descriptivo()}}: presenta un resumen de medias, desviaciones, etc.
 }
 
+\strong{Varias poblaciones (grupos)}
+\itemize{
+\item \code{\link[=descriptivos_grupo]{descriptivos_grupo()}}: estadísticos descriptivos por sexo, ciudad, etc.
+\item \code{\link[=graficos_grupo]{graficos_grupo()}}: boxplot, violín, medias con barras de error,
+histogramas y densidades para comparar grupos.
+\item \link{encuesta}: datos simulados para practicar.
+}
+
 \strong{Inferencia}
 \itemize{
 \item \code{\link[=graficar_distribucion]{graficar_distribucion()}}: curvas Z, t, Chi-cuadrado y F con regiones de

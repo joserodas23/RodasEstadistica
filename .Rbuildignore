@@ -8,3 +8,4 @@
 ^vignettes/dd\.qmd$
 ^vignettes/dd\.html$
 ^vignettes/dd_files$
+^data-raw$

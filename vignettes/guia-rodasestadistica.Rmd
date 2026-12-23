@@ -141,7 +141,63 @@ names(resumen) <- c("Temperatura", "Cultivo", "n", "Media", "Desv. est.")
 tabla_descriptivo(resumen, caption = "Rendimiento (t/ha)")
 ```
 
-# 3. Inferencia: `graficar_distribucion()`
+# 3. Varias poblaciones: comparar grupos
+
+Cuando hay varias poblaciones (hombres y mujeres, varias ciudades, varios
+tratamientos…) se trabaja con los **datos originales**, una fila por persona.
+El paquete trae el conjunto de datos simulado `encuesta` para practicar:
+
+```{r}
+head(encuesta)
+```
+
+## `descriptivos_grupo()`: estadísticos por grupo
+
+```{r}
+# Estatura de hombres y mujeres
+descriptivos_grupo(encuesta, variables = "estatura", grupos = "sexo")
+
+# Varias variables por ciudad, con una fila Total para comparar
+descriptivos_grupo(encuesta, variables = c("edad", "ingreso"),
+                   grupos = "ciudad", total = TRUE)
+
+# Sexo dentro de cada ciudad, con intervalo de confianza de la media
+descriptivos_grupo(encuesta, variables = "peso", grupos = c("ciudad", "sexo"),
+                   estadisticos = c("n", "media", "de", "ic_inf", "ic_sup"))
+```
+
+Los números sin redondear quedan en `$tabla`:
+
+```{r}
+res <- descriptivos_grupo(encuesta, "peso", "sexo", mostrar_tabla = FALSE)
+res$tabla[, c("sexo", "n", "media", "de")]
+```
+
+## `graficos_grupo()`: gráficos para comparar
+
+```{r}
+# Diagrama de cajas con los datos y la media
+graficos_grupo(encuesta, "estatura", "sexo", mostrar_puntos = TRUE)
+
+# Medias con intervalo de confianza del 95 %
+graficos_grupo(encuesta, "peso", "ciudad", tipo = "media")
+
+# Histogramas por grupo con la misma escala
+graficos_grupo(encuesta, "estatura", "sexo", tipo = "histograma")
+
+# Densidades superpuestas
+graficos_grupo(encuesta, "estatura", "sexo", tipo = "densidad")
+
+# Violín: forma de la distribución
+graficos_grupo(encuesta, "ingreso", "ciudad", tipo = "violin")
+```
+
+```{r, fig.width = 8}
+# Sexo dentro de cada ciudad, en paneles
+graficos_grupo(encuesta, "peso", grupo = "sexo", faceta = "ciudad")
+```
+
+# 4. Inferencia: `graficar_distribucion()`
 
 Dibuja la distribución del estadístico de prueba con la región de rechazo en
 rojo. Si se da el valor calculado, el pie del gráfico indica la decisión.

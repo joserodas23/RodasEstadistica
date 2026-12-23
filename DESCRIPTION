@@ -1,17 +1,19 @@
 Package: RodasEstadistica
 Type: Package
 Title: Tablas y Gráficos para Estadística Descriptiva e Inferencial
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: person("Jose Luis", "Rodas Cobos", email = "joserds25@gmail.com", role = c("aut", "cre"))
 Description: Funciones en español para enseñar y aplicar estadística.
     Construye tablas de frecuencias para variables cualitativas y
     cuantitativas (con intervalos de clase), gráficos de barras, circulares,
     histogramas, polígonos de frecuencias, ojivas y diagramas de cajas, y
-    tablas de estadísticos descriptivos. Para inferencia, grafica las
+    tablas de estadísticos descriptivos por grupos (varias poblaciones)
+    con sus gráficos comparativos. Para inferencia, grafica las
     distribuciones Normal, t de Student, Chi-cuadrado y F de Fisher con sus
     regiones de rechazo, valores críticos y la decisión sobre la hipótesis nula.
 License: GPL-3
 Encoding: UTF-8
+LazyData: true
 Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.1.0)

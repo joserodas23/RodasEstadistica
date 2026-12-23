@@ -39,3 +39,13 @@ test_that("errores claros", {
   expect_error(tabla_descriptivo(resumen, columnas_renombrar = c(a = "zzz")), "no existen")
   expect_error(tabla_descriptivo(1:3), "data frame")
 })
+
+test_that("decimales parejos por columna, enteros sin decimales y Total destacado", {
+  df <- data.frame(g = c("A", "B", "Total"), n = c(3, 4, 7), media = c(1.5, 2, 1.75))
+  k <- tabla_descriptivo(df, nombre_sin_grupo = "X")
+  expect_match(k, "> 2.00 <", fixed = TRUE)
+  expect_match(k, "> 7 <", fixed = TRUE)
+  expect_false(grepl("7.00", k, fixed = TRUE))
+  expect_match(k, "rgba(238, 238, 238", fixed = TRUE)
+  expect_match(k, "background-color: steelblue", fixed = TRUE)
+})

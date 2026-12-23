@@ -13,6 +13,12 @@
 #' * [tabla_frecuencia()]: tabla por intervalos y sus gráficos en un solo paso.
 #' * [tabla_descriptivo()]: presenta un resumen de medias, desviaciones, etc.
 #'
+#' **Varias poblaciones (grupos)**
+#' * [descriptivos_grupo()]: estadísticos descriptivos por sexo, ciudad, etc.
+#' * [graficos_grupo()]: boxplot, violín, medias con barras de error,
+#'   histogramas y densidades para comparar grupos.
+#' * [encuesta]: datos simulados para practicar.
+#'
 #' **Inferencia**
 #' * [graficar_distribucion()]: curvas Z, t, Chi-cuadrado y F con regiones de
 #'   rechazo, valores críticos y decisión sobre H0.

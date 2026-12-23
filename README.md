@@ -22,6 +22,8 @@ library(RodasEstadistica)
 | `graficos_cuantitativos()` | Histograma, polígono de frecuencias, ojiva y diagrama de cajas |
 | `tabla_frecuencia()` | Tabla por intervalos y sus gráficos en un solo paso |
 | `tabla_descriptivo()` | Presenta un resumen de estadísticos (medias, desviaciones…) agrupado |
+| `descriptivos_grupo()` | Calcula los descriptivos por grupos (sexo, ciudad…) desde los datos originales |
+| `graficos_grupo()` | Compara grupos: boxplot, violín, medias con IC, histogramas y densidades |
 | `graficar_distribucion()` | Curvas Z, t, Chi² y F con región de rechazo, valores críticos y decisión sobre H0 |
 
 Cada función tiene ejemplos en su ayuda (`?tabla_cualitativa`, `?graficar_distribucion`, …)
@@ -60,6 +62,29 @@ tabla_frecuencia(edades, grafico = "histograma")   # tabla + histograma
 res <- tabla_cuantitativa(edades, mostrar_tabla = FALSE)
 res$tabla          # data frame con xi, fi, Fi, hi, Hi
 graficos_cuantitativos(res, grafico = "ojiva")
+```
+
+### Varias poblaciones (por sexo, ciudad…)
+
+```r
+# 'encuesta' son datos simulados que vienen con el paquete
+head(encuesta)
+
+# Descriptivos de la estatura separados por sexo
+descriptivos_grupo(encuesta, variables = "estatura", grupos = "sexo")
+
+# Varias variables por ciudad, con fila Total
+descriptivos_grupo(encuesta, variables = c("edad", "peso", "ingreso"),
+                   grupos = "ciudad", total = TRUE)
+
+# Sexo dentro de cada ciudad
+descriptivos_grupo(encuesta, variables = "peso", grupos = c("ciudad", "sexo"))
+
+# Gráficos para comparar los grupos
+graficos_grupo(encuesta, "estatura", "sexo")                    # diagrama de cajas
+graficos_grupo(encuesta, "peso", "ciudad", tipo = "media")      # medias con IC 95%
+graficos_grupo(encuesta, "estatura", "sexo", tipo = "densidad") # densidades
+graficos_grupo(encuesta, "peso", "sexo", faceta = "ciudad")     # paneles por ciudad
 ```
 
 ### Inferencia

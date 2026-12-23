@@ -12,7 +12,9 @@ tabla_descriptivo(
   colores_grupos = c("#e6f7ff", "#fff2e6", "#ffe6e6", "#e6ffe6", "#f7e6ff"),
   caption = "Estadísticas descriptivas",
   formato = "html",
-  decimales = 2
+  decimales = 2,
+  color_encabezado = "steelblue",
+  color_total = "#eeeeee"
 )
 }
 \arguments{
@@ -31,7 +33,14 @@ primera columna de texto/factor si tiene valores repetidos.}
 
 \item{formato}{\code{"html"} o \code{"latex"}.}
 
-\item{decimales}{Decimales para las columnas numéricas.}
+\item{decimales}{Decimales para las columnas numéricas. Cada columna se
+muestra con los mismos decimales; las columnas de números enteros (como
+\code{n}) se muestran sin decimales.}
+
+\item{color_encabezado}{Color de fondo de la fila de títulos.}
+
+\item{color_total}{Color de fondo de las filas cuyo grupo es \code{"Total"}
+(\code{NULL} para no destacarlas).}
 }
 \value{
 Un objeto \code{kableExtra} (se muestra al imprimirlo).
